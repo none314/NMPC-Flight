@@ -1,6 +1,6 @@
 from setuptools import setup
 
-package_name = 'plannner'
+package_name = 'planner'
 
 setup(
     name=package_name,
@@ -20,7 +20,7 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
-            'planner = plannner.planner:main'
+            'planner = planner.planner:main'
         ],
     },
 )

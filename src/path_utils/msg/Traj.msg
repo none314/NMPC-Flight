@@ -1,5 +1,5 @@
-int64 length
-int64 width
-int64 amplitude
-int64 omega
-int64 height_ref
+float64 length
+float64 width
+float64 amplitude
+float64 omega
+float64 height_ref

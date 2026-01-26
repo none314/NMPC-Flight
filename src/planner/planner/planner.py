@@ -1,23 +1,27 @@
 import rclpy
 from rclpy.node import Node
 
-from std_msgs.msg import String
+from path_utils.msg import Traj
 
 
 class MinimalPublisher(Node):
 
     def __init__(self):
         super().__init__('minimal_publisher')
-        self.publisher_ = self.create_publisher(String, 'topic', 10)
+        self.publisher_ = self.create_publisher(Traj, 'topic', 10)
         timer_period = 0.5  # seconds
         self.timer = self.create_timer(timer_period, self.timer_callback)
         self.i = 0
 
     def timer_callback(self):
-        msg = String()
-        msg.data = 'Hello World: %d' % self.i
+        msg = Traj()
+        msg.length = 1.5
+        msg.width = 1.5
+        msg.amplitude = 0.5
+        msg.omega = 2.0
+        msg.height_ref = 1.0
         self.publisher_.publish(msg)
-        self.get_logger().info('Publishing: "%s"' % msg.data)
+        # self.get_logger().info(f'Publishing: "{msg.length}, {msg.width}, {msg.amplitude}, {msg.omega}, {msg.height_ref}"')
         self.i += 1
 
 
