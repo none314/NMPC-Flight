@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.5)
-project(path_utils)
+project(utils)
 
 # Default to C99
 if(NOT CMAKE_C_STANDARD)
@@ -24,6 +24,9 @@ find_package(rosidl_default_generators REQUIRED)
 
 rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/Traj.msg"
+  "msg/UAVState.msg"
+  "msg/Ctrl.msg"
+  "srv/SolveNMPC.srv"
 )
 
 if(BUILD_TESTING)

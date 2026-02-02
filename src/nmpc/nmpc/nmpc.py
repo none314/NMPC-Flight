@@ -1,22 +1,52 @@
 import rclpy
 from rclpy.node import Node
 
-from path_utils.msg import Traj
+from utils.msg import Traj
+from utils.srv import SolveNMPC
+import numpy as np
+from nmpc_controller import NMPC_Controller
+from get_8_trajectory import *
+import time
+from collections import deque
 
 
 class MinimalSubscriber(Node):
 
     def __init__(self):
         super().__init__('minimal_subscriber')
-        self.subscription = self.create_subscription(
-            Traj,                                              # CHANGE
-            'topic',
-            self.listener_callback,
-            10)
-        self.subscription
+        self.subscription = self.create_subscription(Traj, 'traj_topic', self.listener_callback, 10)
+        self.subscription  # prevent unused variable warning
+        self.srv = self.create_service(SolveNMPC, 'nmpc_service', self.handle_nmpc_service)
+        self.traj_gen = Figure8Trajectory3D()
+        self.controller = NMPC_Controller()
 
     def listener_callback(self, msg):
-        self.get_logger().info(f'I heard: {msg.length}, {msg.width}, {msg.amplitude}, {msg.omega}, {msg.height_ref}') # 一次性打印所有字段
+        self.traj_gen.set_params(msg.length, msg.width, msg.amplitude, msg.omega, msg.height_ref)
+
+    def handle_nmpc_service(self, request, response):
+        current_state = np.array([
+            request.x,
+            request.y,
+            request.z,
+            request.qw,
+            request.qx,
+            request.qy,
+            request.qz,
+            request.vx,
+            request.vy,
+            request.vz,
+            request.wx,
+            request.wy,
+            request.wz
+        ])
+        t = request.t
+        _dt, _control = self.controller.nmpc_position_control(current_state, t, self.traj_gen)
+        response.u0 = _control[0]
+        response.u1 = _control[1]
+        response.u2 = _control[2]
+        response.u3 = _control[3]
+
+        return response
 
 def main(args=None):
     rclpy.init(args=args)
