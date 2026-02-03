@@ -4,8 +4,8 @@ from rclpy.node import Node
 from utils.msg import Traj
 from utils.srv import SolveNMPC
 import numpy as np
-from nmpc_controller import NMPC_Controller
-from get_8_trajectory import *
+from nmpc.nmpc_controller import NMPC_Controller
+from nmpc.get_8_trajectory import *
 import time
 from collections import deque
 
@@ -13,7 +13,7 @@ from collections import deque
 class MinimalSubscriber(Node):
 
     def __init__(self):
-        super().__init__('minimal_subscriber')
+        super().__init__('nmpc_subscriber')
         self.subscription = self.create_subscription(Traj, 'traj_topic', self.listener_callback, 10)
         self.subscription  # prevent unused variable warning
         self.srv = self.create_service(SolveNMPC, 'nmpc_service', self.handle_nmpc_service)
@@ -22,6 +22,7 @@ class MinimalSubscriber(Node):
 
     def listener_callback(self, msg):
         self.traj_gen.set_params(msg.length, msg.width, msg.amplitude, msg.omega, msg.height_ref)
+        # print(f"Trajectory Params Updated: length={msg.length}, width={msg.width}, amplitude={msg.amplitude}, omega={msg.omega}, height_ref={msg.height_ref}")
 
     def handle_nmpc_service(self, request, response):
         current_state = np.array([

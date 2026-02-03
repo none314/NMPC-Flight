@@ -1,11 +1,12 @@
 import mujoco 
 import mujoco.viewer as viewer
+import os
 import numpy as np
 import rclpy
 from rclpy.node import Node
 from utils.msg import Traj
 from utils.srv import SolveNMPC
-from get_8_trajectory import *
+from simulator.get_8_trajectory import *
 
 import time
 import matplotlib.pyplot as plt
@@ -27,6 +28,7 @@ class Simulator(Node):
         # 获取轨迹消息
         # float64 length width amplitude omega height_ref
         self.traj_gen.set_params(msg.length, msg.width, msg.amplitude, msg.omega, msg.height_ref)
+        # print(f"Updated Trajectory Params: length={msg.length}, width={msg.width}, amplitude={msg.amplitude}, omega={msg.omega}, height_ref={msg.height_ref}")
 
  
 def main(args=None):
@@ -34,8 +36,11 @@ def main(args=None):
 
     Sim = Simulator()
 
-    rclpy.spin(Sim)
-    m = mujoco.MjModel.from_xml_path('./crazyfile/scene.xml')
+    # current_script_path = os.path.abspath(__file__)
+    # current_script_dir = os.path.dirname(current_script_path)
+    # xml_path = os.path.join(current_script_dir, 'crazyfile', 'scene.xml')
+
+    m = mujoco.MjModel.from_xml_path('/home/leon/NMPC-Flight/src/simulator/simulator/crazyfile/scene.xml')
     d = mujoco.MjData(m)
 
     # 模拟器中生成可视化轨迹
@@ -82,12 +87,12 @@ def main(args=None):
             quat = _sensor_data[6:10]  
             omega = _sensor_data[0:3]
             
-            current_state = np.array([
-                _pos[0], _pos[1], _pos[2], 
-                quat[0], quat[1], quat[2], quat[3], 
-                _vel[0], _vel[1], _vel[2], 
-                omega[0], omega[1], omega[2]
-            ])
+            # current_state = np.array([
+            #     _pos[0], _pos[1], _pos[2], 
+            #     quat[0], quat[1], quat[2], quat[3], 
+            #     _vel[0], _vel[1], _vel[2], 
+            #     omega[0], omega[1], omega[2]
+            # ])
             # 构造 NMPC 服务请求
             req = SolveNMPC.Request()
             req.x = _pos[0]
@@ -106,6 +111,8 @@ def main(args=None):
             req.t = d.time
             # 调用 NMPC 服务
             future = Sim.Cli_NMPC.call_async(req)
+            # 打印当前状态#
+            # print(f"current state: {req.x:.2f}, {req.y:.2f}, {req.z:.2f}, {req.vx:.2f}, {req.vy:.2f}, {req.vz:.2f} at time {req.t:.2f}s")
             rclpy.spin_until_future_complete(Sim, future)
             if future.result() is not None:
                 _control = np.array([
@@ -117,6 +124,8 @@ def main(args=None):
             else:
                 Sim.get_logger().error('Exception while calling service: %r' % future.exception())
                 continue
+            # 打印控制输入#
+            # print(f"control input: {_control}")
             # 执行控制
             d.actuator('motor1').ctrl[0] = _control[0]
             d.actuator('motor2').ctrl[0] = _control[1]
@@ -144,6 +153,7 @@ def main(args=None):
             elapsed = time.perf_counter() - step_start
             if elapsed < m.opt.timestep:
                 time.sleep(m.opt.timestep - elapsed)
+    rclpy.spin(Sim)
     Sim.destroy_node()
     rclpy.shutdown()
 

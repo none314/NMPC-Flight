@@ -1,5 +1,5 @@
 from acados_template import AcadosOcp, AcadosOcpSolver
-from quadrotor_model import export_model, g0, mass, Ct
+from nmpc.quadrotor_model import export_model, g0, mass, Ct
 import numpy as np
 import casadi as ca
 from os.path import dirname, join, abspath

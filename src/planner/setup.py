@@ -1,5 +1,5 @@
 from setuptools import setup
-
+import os
 package_name = 'planner'
 
 setup(
