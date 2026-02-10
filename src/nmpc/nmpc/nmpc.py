@@ -1,5 +1,6 @@
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import QoSProfile, QoSReliabilityPolicy, QoSHistoryPolicy
 
 from utils.msg import Traj
 from utils.srv import SolveNMPC
@@ -18,7 +19,7 @@ class Server_nmpc(Node):
         self.subscription = self.create_subscription(Traj, 'traj_topic', self.listener_callback, 10)
         self.subscription  # prevent unused variable warning
         # 创建NMPC服务
-        self.srv = self.create_service(SolveNMPC, 'nmpc_service', self.handle_nmpc_service)
+        self.srv = self.create_service(SolveNMPC, 'nmpc_service', self.handle_nmpc_service, qos_profile=QoSProfile(depth=1, history=QoSHistoryPolicy.KEEP_LAST, reliability=QoSReliabilityPolicy.BEST_EFFORT))# 确保服务响应及时，避免积压过多请求
         self.traj_gen = Figure8Trajectory3D()
         # 创建NMPC控制器
         self.controller = NMPC_Controller()

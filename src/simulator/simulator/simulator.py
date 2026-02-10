@@ -4,6 +4,7 @@ import os
 import numpy as np
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import QoSProfile, QoSReliabilityPolicy, QoSHistoryPolicy
 from utils.msg import Traj
 from utils.srv import SolveNMPC
 from simulator.get_8_trajectory import *
@@ -22,7 +23,7 @@ class SimulatorClient(Node):
         self.Sub_traj = self.create_subscription(Traj, 'traj_topic', self.listen_traj_cb, 10)
         self.Sub_traj  # prevent unused variable warning
         # 创建NMPC服务客户端
-        self.Cli_NMPC = self.create_client(SolveNMPC, 'nmpc_service')
+        self.Cli_NMPC = self.create_client(SolveNMPC, 'nmpc_service', qos_profile=QoSProfile(depth=1, history=QoSHistoryPolicy.KEEP_LAST, reliability=QoSReliabilityPolicy.BEST_EFFORT))
         while not self.Cli_NMPC.wait_for_service(timeout_sec=1.0):
             self.get_logger().info('service not available, waiting again...')
 
@@ -40,11 +41,6 @@ def main(args=None):
 
     m = mujoco.MjModel.from_xml_path('/home/leon/NMPC-Flight/src/simulator/simulator/crazyfile/scene.xml')
     d = mujoco.MjData(m)
-
-    # 模拟器中生成可视化轨迹
-    period = 2 * np.pi / simulator_client.traj_gen.omega
-    viz_times = np.linspace(0, period, 120)
-    static_path = [simulator_client.traj_gen.get_pos(t) for t in viz_times]
 
     # 记录无人机实时速度
     plt.ion()
@@ -66,6 +62,9 @@ def main(args=None):
             step_start = time.perf_counter()
 
             # 绘制无人机巡线轨迹
+            period = 2 * np.pi / simulator_client.traj_gen.omega
+            viz_times = np.linspace(0, period, 120)
+            static_path = [simulator_client.traj_gen.get_pos(t) for t in viz_times]
             v.user_scn.ngeom = 0 # 重置几何体计数器
             for pos in static_path:
                 mujoco.mjv_initGeom(
@@ -101,7 +100,7 @@ def main(args=None):
             req.wy = omega[1]
             req.wz = omega[2]
             req.t = d.time
-
+            _time_start = time.perf_counter()
             # 调用 NMPC 服务
             future = simulator_client.Cli_NMPC.call_async(req)
             rclpy.spin_until_future_complete(simulator_client, future)
@@ -115,6 +114,8 @@ def main(args=None):
             else:
                 simulator_client.get_logger().error('Exception while calling service: %r' % future.exception())
                 continue
+            _time_end = time.perf_counter()
+            # simulator_client.get_logger().info(f"NMPC Solve Time: {_time_end - _time_start:.3f}s")
 
             # 执行控制
             d.actuator('motor1').ctrl[0] = _control[0]

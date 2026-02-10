@@ -6,16 +6,19 @@ def generate_launch_description():
         Node(
             package='planner',
             executable='planner',
-            name='planner'
+            name='planner',
+            output='log'
         ),
         Node(
             package='nmpc',
             executable='nmpc',
-            name='nmpc'
+            name='nmpc',
+            output='log'
         ),
         Node(
             package='simulator',
             executable='simulator',
-            name='simulator'
+            name='simulator',
+            output='log'
         ),
     ])
