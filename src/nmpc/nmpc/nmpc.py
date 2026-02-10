@@ -10,14 +10,17 @@ import time
 from collections import deque
 
 
-class MinimalSubscriber(Node):
+class Server_nmpc(Node):
 
     def __init__(self):
-        super().__init__('nmpc_subscriber')
+        super().__init__('nmpc_server')
+        # 订阅轨迹参数
         self.subscription = self.create_subscription(Traj, 'traj_topic', self.listener_callback, 10)
         self.subscription  # prevent unused variable warning
+        # 创建NMPC服务
         self.srv = self.create_service(SolveNMPC, 'nmpc_service', self.handle_nmpc_service)
         self.traj_gen = Figure8Trajectory3D()
+        # 创建NMPC控制器
         self.controller = NMPC_Controller()
 
     def listener_callback(self, msg):
@@ -52,11 +55,11 @@ class MinimalSubscriber(Node):
 def main(args=None):
     rclpy.init(args=args)
 
-    nmpc_subscriber = MinimalSubscriber()
+    nmpc_server = Server_nmpc()
 
-    rclpy.spin(nmpc_subscriber)
+    rclpy.spin(nmpc_server)
 
-    nmpc_subscriber.destroy_node()
+    nmpc_server.destroy_node()
     rclpy.shutdown()
 
 

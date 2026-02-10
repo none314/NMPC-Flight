@@ -141,8 +141,3 @@ class NMPC_Controller:
         _dt = _end - _start
         return _dt, simU[0]  # 返回最近控制输入 4 Vector,已归一化处理
 
-    # def nmpc_position_control(self, current_state, current_time, traj_gen):
-    #     # goal_pos: 目标三维位置[x y z]
-    #     goal_state = np.array([goal_pos[0], goal_pos[1], goal_pos[2], 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
-    #     _dt, control = self.nmpc_state_control(current_state, goal_state)
-    #     return _dt, control

@@ -4,7 +4,7 @@ from rclpy.node import Node
 from utils.msg import Traj
 
 
-class MinimalPublisher(Node):
+class PlannerPublisher(Node):
 
     def __init__(self):
         super().__init__('planner_publisher')
@@ -25,13 +25,10 @@ class MinimalPublisher(Node):
 def main(args=None):
     rclpy.init(args=args)
 
-    planner_publisher = MinimalPublisher()
+    planner_publisher = PlannerPublisher()
 
     rclpy.spin(planner_publisher)
 
-    # Destroy the node explicitly
-    # (optional - otherwise it will be done automatically
-    # when the garbage collector destroys the node object)
     planner_publisher.destroy_node()
     rclpy.shutdown()
 

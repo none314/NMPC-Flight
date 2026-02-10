@@ -18,7 +18,7 @@ class Figure8Trajectory3D:
     def __init__(self, A=1.2, B=1.2, C=0.5, omega=0.8, z_ref=1.0):
         """
         A, B: 水平面的长宽
-        C: 垂直方向的高度波动幅度 (例如 0.5m)
+        C: 垂直方向的高度波动幅度
         omega: 频率
         z_ref: 基础飞行高度 (中心点高度)
         """
@@ -34,11 +34,10 @@ class Figure8Trajectory3D:
         self.omega = omega
         self.z_ref = z_ref
     def get_pos(self, t):
-        # X-Y 依然保持 8 字形状
         x = self.A * np.sin(self.omega * t)
         y = (self.B / 2.0) * np.sin(2.0 * self.omega * t)
         
-        # Z 轴引入波动：让它在过中心点时上升，在边缘处下降
+        # Z 轴引入波动，在过中心点时上升，在边缘处下降
         z = self.z_ref + self.C * np.cos(self.omega * t)
         
         return np.array([x, y, z])

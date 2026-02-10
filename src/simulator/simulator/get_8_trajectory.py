@@ -8,7 +8,6 @@ class Figure8Trajectory:
         self.z_ref = z_ref # 飞行高度
 
     def get_pos(self, t):
-        # 经典的格罗诺双纽线方程
         x = self.A * np.sin(self.omega * t)
         y = (self.B / 2.0) * np.array(np.sin(2.0 * self.omega * t))
         z = self.z_ref
@@ -34,11 +33,10 @@ class Figure8Trajectory3D:
         self.omega = omega
         self.z_ref = z_ref
     def get_pos(self, t):
-        # X-Y 依然保持 8 字形状
         x = self.A * np.sin(self.omega * t)
         y = (self.B / 2.0) * np.sin(2.0 * self.omega * t)
         
-        # Z 轴引入波动：让它在过中心点时上升，在边缘处下降
+        # Z 轴引入波动,在过中心点时上升，在边缘处下降
         z = self.z_ref + self.C * np.cos(self.omega * t)
         
         return np.array([x, y, z])

@@ -24,8 +24,6 @@ find_package(rosidl_default_generators REQUIRED)
 
 rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/Traj.msg"
-  "msg/UAVState.msg"
-  "msg/Ctrl.msg"
   "srv/SolveNMPC.srv"
 )
 
